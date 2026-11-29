@@ -768,3 +768,43 @@ function renderPeople(){
       '<div class="meta">' + esc(p.city) + ' · ' + esc(z.city) + ', ' + esc(z.country) + ' · ' + esc(z.short) + ' ' + fmtOffset(tzOffsetMin(p.zone, new Date())) + '</div>' +
       '<div class="hrs"><span class="small" style="font-weight:700">Works</span>' +
       '<select data-start aria-label="Work start for ' + esc(p.name) + '">' + hourOptions() + '</select><span>to</span>' +
+      '<select data-end aria-label="Work end for ' + esc(p.name) + '">' + hourOptions() + '</select></div>' +
+      '<div class="acts"><button class="chipbtn ' + (p.on ? 'on' : '') + '" type="button" data-toggle>' + (p.on ? 'In the overlap' : 'Not in the overlap') + '</button>' +
+      '<button class="chipbtn" type="button" data-del>Remove</button></div>';
+    var sSel = card.querySelector('[data-start]'); sSel.value = String(p.start);
+    var eSel = card.querySelector('[data-end]'); eSel.value = String(p.end);
+    sSel.addEventListener('change', function(){ p.start = +sSel.value; if(p.end <= p.start) p.end = p.start + 60; save(); renderOverlap(); });
+    eSel.addEventListener('change', function(){ p.end = +eSel.value; if(p.end <= p.start) p.start = p.end - 60; save(); renderOverlap(); });
+    card.querySelector('[data-toggle]').addEventListener('click', function(){ p.on = !p.on; save(); renderAll(); });
+    card.querySelector('[data-del]').addEventListener('click', function(){
+      state.people = state.people.filter(function(x){ return x.id !== p.id; });
+      save(); renderAll(); toast(p.name + ' removed.');
+    });
+    box.appendChild(card);
+  });
+  $('statPeople').textContent = String(state.people.filter(function(p){ return p.on; }).length);
+}
+
+/* ---------- guides ---------- */
+var GUIDE_ICONS = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#b07d3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#b07d3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#b07d3c" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#b07d3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#b07d3c" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#b07d3c" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M15.5 3.13a4 4 0 0 1 0 7.75"/></svg>'
+];
+function renderGuides(){
+  var g = $('guides'); if(!g) return;
+  g.innerHTML = GUIDES.map(function(x, i){
+    return '<div class="guide"><div class="ic">' + GUIDE_ICONS[i % GUIDE_ICONS.length] + '</div><h3>' + esc(x.t) + '</h3><p>' + esc(x.b) + '</p></div>';
+  }).join('');
+}
+
+/* ---------- selects ---------- */
+function fillSelects(){
+  var add = $('addCitySel');
+  add.innerHTML = ZONES.filter(function(z){ return state.cities.indexOf(z.id) < 0; })
+    .map(function(z){ return '<option value="' + z.id + '">' + esc(z.city) + ', ' + esc(z.country) + ' (' + esc(z.short) + ')</option>'; }).join('') ||
+    '<option value="">All 12 cities are already on your wall</option>';
+  var from = $('cvFrom');
