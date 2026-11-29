@@ -369,3 +369,51 @@ footer{margin:44px 0 30px;text-align:center;color:var(--ink2);font-size:.85rem}
       <span class="small muted">MeetKit v1.0 · Times use your device clock and official time-zone rules.</span>
     </div>
   </section>
+</div>
+</main>
+<footer>MeetKit — made for people with friends, family and work spread across the world.<br><span class="small">Sample people and cities can be removed any time. Times are indicative — always confirm a meeting in writing with the time zone named.</span></footer>
+
+<!-- coach -->
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="card">
+    <div class="eyebrow" id="coachEyebrow">Quick tour · 1 of 3</div>
+    <h3 id="coachTitle">Your wall of clocks</h3>
+    <p id="coachText" class="muted">Every city you care about ticks live here, with the date and how far ahead or behind Bengaluru it is. Add a city any time.</p>
+    <div class="dots" id="coachDots"><i class="on"></i><i></i><i></i></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn small" type="button" id="coachNext">Next</button>
+      <button class="btn ghost small" type="button" id="coachSkip">Skip tour</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= MeetKit ================= */
+var MK = window.MeetKit = {};
+MK.NOW = null; /* QA override: 'YYYY-MM-DD' — local date used as "today" */
+MK.VERSION = '1.0';
+MK.LS_KEY = 'meetkit-v1';
+
+var ZONES = [
+  {id:'Asia/Kolkata', city:'Bengaluru', country:'India', short:'IST'},
+  {id:'Europe/Rome', city:'Rome', country:'Italy', short:'CET'},
+  {id:'Europe/London', city:'London', country:'UK', short:'GMT'},
+  {id:'Asia/Dubai', city:'Dubai', country:'UAE', short:'GST'},
+  {id:'America/New_York', city:'New York', country:'USA', short:'ET'},
+  {id:'Australia/Sydney', city:'Sydney', country:'Australia', short:'AEST'},
+  {id:'Asia/Singapore', city:'Singapore', country:'Singapore', short:'SGT'},
+  {id:'Asia/Tokyo', city:'Tokyo', country:'Japan', short:'JST'},
+  {id:'America/Los_Angeles', city:'San Francisco', country:'USA', short:'PT'},
+  {id:'Europe/Berlin', city:'Berlin', country:'Germany', short:'CET'},
+  {id:'America/Toronto', city:'Toronto', country:'Canada', short:'ET'},
+  {id:'Asia/Kathmandu', city:'Kathmandu', country:'Nepal', short:'NPT'}
+];
+var ZONE_BY_ID = {};
+ZONES.forEach(function(z){ ZONE_BY_ID[z.id] = z; });
+
+var GUIDES = [
+  {t:'Daylight saving, in one minute', b:'Some countries move their clocks forward an hour in summer and back in winter. India never does. So the gap between Bengaluru and London is 5½ hours in winter but only 4½ in summer — MeetKit works it out from the date, you never have to remember.'},
+  {t:'Why India never changes its clocks', b:'India sits near the equator, so daylight barely changes through the year — there is nothing to save. One time zone, IST, covers the whole country, from Gujarat to Arunachal Pradesh. That is why IST is always UTC+5:30.'},
+  {t:'The half-hour zones', b:'Not every zone is a whole hour from the next. India is UTC+5:30, Nepal is UTC+5:45, and parts of Australia are UTC+9:30. If a conversion ever looks “off by 30 minutes”, it is probably one of these — not a mistake.'},
