@@ -534,3 +534,61 @@ function dialInner(h, m, s){
   return out;
 }
 
+/* ---------- clock wall + hero ---------- */
+var wallRefs = [];
+function zoneSlug(id){ return id.replace(/[^A-Za-z0-9]/g, '-'); }
+function renderWall(){
+  var wall = $('wall'); if(!wall) return;
+  wall.innerHTML = '';
+  wallRefs = [];
+  state.cities.forEach(function(zid){
+    var z = ZONE_BY_ID[zid]; if(!z) return;
+    var slug = zoneSlug(zid);
+    var card = document.createElement('div');
+    card.className = 'city' + (zid === state.homeZone ? ' home' : '');
+    card.innerHTML =
+      '<div class="top"><div><div class="nm">' + esc(z.city) + '</div><div class="ct">' + esc(z.country) + ' · ' + esc(z.short) + '</div></div>' +
+      '<span style="margin-left:auto" class="daynight day" data-dn>Day</span></div>' +
+      '<svg class="dial" viewBox="0 0 120 120" data-dial role="img" aria-label="Analog clock for ' + esc(z.city) + '"></svg>' +
+      '<div class="dig" data-dig>--:--</div>' +
+      '<div class="dt" data-dt>—</div>' +
+      '<div class="rel"><span class="pill" data-rel>—</span></div>' +
+      (state.cities.length > 1 ? '<button class="x" type="button" data-remove aria-label="Remove ' + esc(z.city) + '">×</button>' : '');
+    card.addEventListener('click', function(ev){
+      if(ev.target.hasAttribute('data-remove')) return;
+      state.homeZone = zid; save(); renderWall(); tick(true);
+    });
+    var rm = card.querySelector('[data-remove]');
+    if(rm) rm.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      state.cities = state.cities.filter(function(c){ return c !== zid; });
+      if(state.homeZone === zid) state.homeZone = state.cities[0] || 'Asia/Kolkata';
+      save(); renderAll(); toast(z.city + ' removed from your wall.');
+    });
+    wall.appendChild(card);
+    wallRefs.push({zone:zid, dial:card.querySelector('[data-dial]'), dig:card.querySelector('[data-dig]'),
+      dt:card.querySelector('[data-dt]'), rel:card.querySelector('[data-rel]'), dn:card.querySelector('[data-dn]')});
+  });
+  $('statCities').textContent = String(state.cities.length);
+}
+function tick(force){
+  var now = MK.NOW ? new Date(MK.NOW + 'T12:00:00Z') : new Date();
+  // hero (home zone)
+  var hp = tzParts(state.homeZone, now);
+  var hh = +hp.hour === 24 ? 0 : +hp.hour;
+  var hero = $('heroDial');
+  if(hero) hero.innerHTML = dialInner(hh, +hp.minute, +hp.second);
+  var hz = ZONE_BY_ID[state.homeZone] || ZONE_BY_ID['Asia/Kolkata'];
+  $('heroTime').textContent = fmtMin(hh * 60 + (+hp.minute));
+  $('heroDate').textContent = fmtDateLong(hp.year + '-' + hp.month + '-' + hp.day) + ' · ' + hz.city + ', ' + hz.country;
+  var hv = hourVerdict(hh + (+hp.minute) / 60);
+  var hvp = $('heroVerdict'); hvp.className = 'pill ' + hv.cls; hvp.textContent = hv.label;
+  $('heroOffset').textContent = hz.short + ' · ' + fmtOffset(tzOffsetMin(state.homeZone, now));
+  // wall
+  wallRefs.forEach(function(r){
+    var p = tzParts(r.zone, now);
+    var h = +p.hour === 24 ? 0 : +p.hour;
+    r.dial.innerHTML = dialInner(h, +p.minute, +p.second);
+    r.dig.textContent = fmtMin(h * 60 + (+p.minute));
+    r.dt.textContent = fmtDateLong(p.year + '-' + p.month + '-' + p.day);
+    var diff = tzOffsetMin(r.zone, now) - tzOffsetMin('Asia/Kolkata', now);
