@@ -316,3 +316,56 @@ footer{margin:44px 0 30px;text-align:center;color:var(--ink2);font-size:.85rem}
         <div id="callOut" style="margin-top:14px"></div>
         <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
           <h3 style="font-size:1.05rem">The quick rule</h3>
+          <p class="small muted" style="margin:6px 0 0">9 AM–6 PM is a good time to call. 7–9 AM and 6–10 PM is okay for family, not for work. After 10 PM or before 7 AM, send a message instead and let them reply when they wake up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- people -->
+  <section class="block" id="people">
+    <div class="eyebrow">Your people</div>
+    <h2 class="sec">Who are you trying to meet?</h2>
+    <p class="sec-sub">Each person has a city and the hours they normally work. The overlap finder only counts the people switched on. Devika in Casoria, Italy is already here — add anyone else you meet across zones.</p>
+    <div class="ppl" id="ppl"></div>
+    <div class="addform">
+      <div class="grid">
+        <div><label class="small" for="npName" style="font-weight:800;color:var(--ink2)">Name</label><input id="npName" placeholder="e.g. Rahul" maxlength="30"></div>
+        <div><label class="small" for="npZone" style="font-weight:800;color:var(--ink2)">City / time zone</label><select id="npZone"></select></div>
+        <div><label class="small" for="npStart" style="font-weight:800;color:var(--ink2)">Works from</label><select id="npStart"></select></div>
+        <div><label class="small" for="npEnd" style="font-weight:800;color:var(--ink2)">Works until</label><select id="npEnd"></select></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn small" type="button" id="addPersonBtn">Add person</button>
+        <span class="small muted">Working hours are used only to find overlaps. Nothing leaves this device.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- photo band -->
+  <div class="band">
+    <img src="meetkit-flatlay.webp" alt="Flat-lay of a pocket watch, globe, notebook, glasses and coffee on cream linen">
+    <div class="cap"><p>“Time zones are not a maths problem. They are a kindness problem — meet people when they are awake.”</p></div>
+  </div>
+
+  <!-- guides -->
+  <section class="block" id="guides">
+    <div class="eyebrow">Plain-words guides</div>
+    <h2 class="sec">Time zones, without the headache.</h2>
+    <p class="sec-sub">Six short explainers. Read one, and the next meeting invite you send will be the clear one.</p>
+    <div class="guides" id="guides"></div>
+  </section>
+
+  <!-- settings -->
+  <section class="block" id="settings">
+    <div class="eyebrow">Settings</div>
+    <h2 class="sec">Your data stays yours.</h2>
+    <p class="sec-sub">Everything — your cities, your people, your hours — lives in this browser only. There is no account and nothing is sent anywhere.</p>
+    <div class="settings">
+      <button class="btn small" type="button" id="copySummary">Copy my summary</button>
+      <button class="btn ghost small" type="button" id="removeSamples">Remove sample people</button>
+      <button class="btn ghost small" type="button" id="resetAll">Erase everything</button>
+      <button class="btn ghost small" type="button" id="replayCoach">Replay the quick tour</button>
+      <span class="small muted">MeetKit v1.0 · Times use your device clock and official time-zone rules.</span>
+    </div>
+  </section>
