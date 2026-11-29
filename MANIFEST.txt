@@ -1,0 +1,13 @@
+MeetKit — MANIFEST
+Built: 2026-11-29 (night run)
+QA: 100/100 headless jsdom assertions, node --check OK, zero uncaught JS errors
+
+index-publish.html: 58350 bytes, sha256 5fee79ad42fa1c5c77a51a2b67c0505153111acdc2f9592035abafb0e508ab28
+README.md: 3656 bytes, sha256 250abe52cd1e447a50e535b9da18887759262e4493a6dbc1345de54767b2d0d8
+qa-test.js: 12457 bytes, sha256 e1dda08bd8726f2bef16a3ec2b904222cf54998e6a49ae79250cea1961ea1198
+LICENSE: 1069 bytes, sha256 a246e54caa9852d06b114e1f4167404c0ddd0f405aa8279b2f816afdf54d2b66
+meetkit-hero.webp: 333156 bytes, sha256 d6cc54b466aeed3c28340010070ef38152be56e7c5f8f23aa94a862a58892725
+meetkit-flatlay.webp: 550230 bytes, sha256 f8bbb9ff9f949e62cfc4384eb3f2c1ce4f60e47792bdf46439cd3c0d2645c631
+pubchunks: 19 parts, reassembly byte-identical to index-publish.html
+index-publish.html: 968 lines, starts <!DOCTYPE html>, ends </html>
+esc() regex: replace(/[&<>"]/g exactly once, no corrupted variant
