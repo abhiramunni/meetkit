@@ -42,3 +42,40 @@ section.block{padding:34px 0 8px}
 #intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:99px;animation:fill 3.4s .2s ease forwards}
 @keyframes fill{to{width:100%}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+#intro .skip{margin-top:10px;background:transparent;border:1.5px solid rgba(247,241,230,.5);color:#f7f1e6;border-radius:99px;padding:8px 18px;font-weight:700}
+#intro .skip:hover{border-color:#f7f1e6}
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:60;background:rgba(247,241,230,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:1060px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-family:Fraunces,serif;font-weight:900;font-size:1.3rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+header.top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+header.top nav a{color:var(--ink2);text-decoration:none;font-weight:700;font-size:.88rem;padding:7px 10px;border-radius:99px}
+header.top nav a:hover{background:var(--paper2);color:var(--ink)}
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:0 0 26px 26px;overflow:hidden}
+.hero .photo{height:340px;overflow:hidden;position:relative}
+.hero .photo img{width:100%;height:100%;object-fit:cover;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1) translateX(0)}to{transform:scale(1.12) translateX(-1.5%)}}
+.hero .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,14,4,.15),rgba(23,14,4,.55))}
+.hero .onphoto{position:absolute;left:0;right:0;bottom:0;padding:0 18px 150px;color:#fdf8ec;max-width:1060px;margin:0 auto}
+.hero .onphoto h1{font-size:2.5rem;line-height:1.05;margin:8px 0 6px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hero .onphoto p{margin:0;max-width:560px;color:#f3e8d2;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.hero .clockcard{position:relative;z-index:2;max-width:1060px;margin:-132px auto 0;padding:0 18px}
+.clockcard .inner{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px 22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.big-dial{flex:0 0 auto}
+.big-dial svg{width:132px;height:132px;display:block}
+.hero-time{flex:1 1 260px;min-width:240px}
+.hero-time .t{font-family:Fraunces,serif;font-size:2.6rem;font-weight:900;line-height:1}
+.hero-time .d{color:var(--ink2);font-weight:600;margin-top:6px}
+.hero-time .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 11px;font-size:.8rem;font-weight:700;background:var(--paper2);color:var(--ink2)}
+.pill.good{background:var(--greenbg);color:var(--green)}
+.pill.warn{background:var(--amberbg);color:#8a5f28}
+.pill.bad{background:var(--redbg);color:var(--red)}
+.hero-side{flex:1 1 220px;min-width:220px;border-left:1.5px dashed var(--line);padding-left:20px}
+.hero-side .q{font-family:Fraunces,serif;font-size:1.12rem;line-height:1.4;margin:0 0 8px}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat .n{font-family:Fraunces,serif;font-size:1.45rem;font-weight:900}
