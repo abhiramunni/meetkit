@@ -712,3 +712,59 @@ function renderOverlap(){
 /* ---------- converter + call check ---------- */
 function convertTime(ds, hhmm, fromZone){
   var p = dateParts(ds); var a = hhmm.split(':');
+  var base = wallToUTC(fromZone, p.y, p.m, p.d, +a[0], +a[1]);
+  var out = [];
+  state.cities.forEach(function(zid){
+    var z = ZONE_BY_ID[zid]; if(!z) return;
+    var pp = tzParts(zid, new Date(base));
+    var h = +pp.hour === 24 ? 0 : +pp.hour;
+    out.push({zone:zid, city:z.city, country:z.country, time:fmtMin(h * 60 + (+pp.minute)),
+      date:pp.day + '/' + pp.month + '/' + pp.year, verdict:hourVerdict(h + (+pp.minute) / 60)});
+  });
+  return out;
+}
+MK.convertTime = convertTime;
+function renderConvert(){
+  var ds = $('cvDate').value || todayStr();
+  var out = convertTime(ds, $('cvTime').value || '15:00', $('cvFrom').value || 'Asia/Kolkata');
+  var html = '';
+  out.forEach(function(r){
+    html += '<div class="conv-row"><div class="cn">' + esc(r.city) + ' <span class="cd">' + esc(r.country) + '</span></div>' +
+      '<div style="text-align:right"><div class="ct2">' + r.time + '</div><div class="cd">' + r.date + '</div></div>' +
+      '<span class="pill ' + r.verdict.cls + '">' + r.verdict.label + '</span></div>';
+  });
+  $('convOut').innerHTML = html;
+}
+function renderCall(){
+  var zid = $('callCity').value || 'Europe/Rome';
+  var z = ZONE_BY_ID[zid]; if(!z) return;
+  var now = MK.NOW ? new Date(MK.NOW + 'T12:00:00Z') : new Date();
+  var p = tzParts(zid, now);
+  var h = +p.hour === 24 ? 0 : +p.hour;
+  var v = hourVerdict(h + (+p.minute) / 60);
+  var line = v.cls === 'good' ? 'Yes — good time to call.' : (v.cls === 'warn' ? 'Okay, but keep it short.' : 'Not now — it is the middle of the night there.');
+  $('callOut').innerHTML =
+    '<div style="display:flex;gap:14px;align-items:center"><div><div style="font-family:Fraunces,serif;font-size:2rem;font-weight:900;line-height:1">' + fmtMin(h * 60 + (+p.minute)) + '</div>' +
+    '<div class="small muted">' + fmtDateLong(p.year + '-' + p.month + '-' + p.day) + ' · ' + esc(z.city) + ', ' + esc(z.country) + '</div></div>' +
+    '<span class="pill ' + v.cls + '" style="margin-left:auto">' + v.label + '</span></div>' +
+    '<p style="margin:12px 0 0"><b>' + line + '</b></p>' +
+    '<p class="small muted" style="margin:6px 0 0">It is ' + fmtMin(h * 60 + (+p.minute)) + ' there right now. If it is work, wait for green hours; if it is family, amber is fine.</p>';
+}
+/* ---------- people ---------- */
+function hourOptions(){
+  var out = '';
+  for(var m = 0; m < 1440; m += 30) out += '<option value="' + m + '">' + fmtMin(m) + '</option>';
+  return out;
+}
+function renderPeople(){
+  var box = $('ppl'); if(!box) return;
+  box.innerHTML = '';
+  state.people.forEach(function(p){
+    var z = ZONE_BY_ID[p.zone] || {city:p.zone, country:''};
+    var card = document.createElement('div');
+    card.className = 'person' + (p.on ? '' : ' off');
+    card.innerHTML =
+      '<div class="nm">' + esc(p.name) + '</div>' +
+      '<div class="meta">' + esc(p.city) + ' · ' + esc(z.city) + ', ' + esc(z.country) + ' · ' + esc(z.short) + ' ' + fmtOffset(tzOffsetMin(p.zone, new Date())) + '</div>' +
+      '<div class="hrs"><span class="small" style="font-weight:700">Works</span>' +
+      '<select data-start aria-label="Work start for ' + esc(p.name) + '">' + hourOptions() + '</select><span>to</span>' +
