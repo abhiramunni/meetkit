@@ -417,3 +417,57 @@ var GUIDES = [
   {t:'Daylight saving, in one minute', b:'Some countries move their clocks forward an hour in summer and back in winter. India never does. So the gap between Bengaluru and London is 5½ hours in winter but only 4½ in summer — MeetKit works it out from the date, you never have to remember.'},
   {t:'Why India never changes its clocks', b:'India sits near the equator, so daylight barely changes through the year — there is nothing to save. One time zone, IST, covers the whole country, from Gujarat to Arunachal Pradesh. That is why IST is always UTC+5:30.'},
   {t:'The half-hour zones', b:'Not every zone is a whole hour from the next. India is UTC+5:30, Nepal is UTC+5:45, and parts of Australia are UTC+9:30. If a conversion ever looks “off by 30 minutes”, it is probably one of these — not a mistake.'},
+  {t:'The date line, simply', b:'Sydney is 5½ hours ahead of Bengaluru, but it is also usually a day ahead. When it is Monday night in Bengaluru, it is already Tuesday morning in Sydney. Always say the day as well as the time.'},
+  {t:'Write the zone, always', b:'“3 PM” means nothing on its own. Write “3 PM IST” or “3 PM Rome time”. One line in the invite saves a missed call, a 4 AM alarm, and an apology.'},
+  {t:'Share the awkward hours fairly', b:'If no time suits everyone, rotate the pain: this week the call is early for London, next week it is late for New York. And offer two or three options instead of one — people pick faster.'}
+];
+var PERSON_COLORS = ['#c05b2e','#b07d3c','#3f7a4e','#8a5f28','#a83c22','#5b4a7a'];
+
+function defaultState(){
+  return {
+    samples:true, seenIntro:false, coachDone:false, homeZone:'Asia/Kolkata',
+    cities:['Asia/Kolkata','Europe/Rome','Europe/London','Asia/Dubai','America/New_York','Australia/Sydney'],
+    people:[
+      {id:'p-you', name:'You', city:'Bengaluru', zone:'Asia/Kolkata', start:540, end:1080, on:true, sample:true},
+      {id:'p-devika', name:'Devika', city:'Casoria, Italy', zone:'Europe/Rome', start:540, end:1080, on:true, sample:true},
+      {id:'p-priya', name:'Priya', city:'London', zone:'Europe/London', start:540, end:1050, on:true, sample:true},
+      {id:'p-arjun', name:'Arjun', city:'New York', zone:'America/New_York', start:540, end:1020, on:true, sample:true}
+    ]
+  };
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(MK.LS_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.cities && s.people) return s; }
+  }catch(e){}
+  return defaultState();
+}
+function save(){ try{ localStorage.setItem(MK.LS_KEY, JSON.stringify(state)); }catch(e){} }
+MK.getState = function(){ return state; };
+MK.defaultState = defaultState;
+/* ---------- helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function goTo(id){ var el = $(id); if(!el) return; try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ el.scrollIntoView(); } }
+window.goTo = goTo;
+function toast(msg){ var t = $('toast'); if(!t) return; t.textContent = msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){
+  if(MK.NOW) return MK.NOW;
+  var d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function dateParts(ds){ var a = ds.split('-'); return {y:+a[0], m:+a[1], d:+a[2]}; }
+function addDays(ds, n){
+  var p = dateParts(ds); var d = new Date(p.y, p.m - 1, p.d + n);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function fmtMin(min){
+  var m = ((min % 1440) + 1440) % 1440;
+  var h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return h12 + ':' + pad(mm) + ' ' + ap;
+}
+function fmtDateLong(ds){
+  var p = dateParts(ds);
