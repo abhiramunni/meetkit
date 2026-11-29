@@ -864,3 +864,65 @@ function renderAll(){
   renderWall();
   renderOverlap();
   renderConvert();
+  renderCall();
+  renderPeople();
+  renderGuides();
+  tick(true);
+}
+MK.renderAll = renderAll;
+MK.renderOverlap = renderOverlap;
+
+function init(){
+  var intro = $('intro');
+  function hideIntro(){ intro.classList.add('hide'); if(!state.seenIntro){ state.seenIntro = true; save(); } }
+  $('introSkip').addEventListener('click', hideIntro);
+  intro.addEventListener('click', function(ev){ if(ev.target === intro) hideIntro(); });
+  setTimeout(hideIntro, state.seenIntro ? 900 : 3600);
+  // defaults: overlap checks tomorrow (a work day), converter uses today
+  var t = todayStr();
+  $('ovDate').value = addDays(t, 1);
+  $('cvDate').value = t;
+  $('ovToday').addEventListener('click', function(){ $('ovDate').value = todayStr(); renderOverlap(); });
+  $('ovTomorrow').addEventListener('click', function(){ $('ovDate').value = addDays(todayStr(), 1); renderOverlap(); });
+  $('ovDate').addEventListener('change', renderOverlap);
+  $('cvDate').addEventListener('change', renderConvert);
+  $('cvTime').addEventListener('change', renderConvert);
+  $('cvFrom').addEventListener('change', renderConvert);
+  $('callCity').addEventListener('change', renderCall);
+  $('addCityBtn').addEventListener('click', function(){
+    var zid = $('addCitySel').value;
+    if(!zid || state.cities.indexOf(zid) >= 0) return;
+    state.cities.push(zid); save(); renderAll();
+    toast((ZONE_BY_ID[zid] || {}).city + ' added to your wall.');
+  });
+  $('copyConv').addEventListener('click', function(){
+    var ds = $('cvDate').value || todayStr();
+    var cv = $('cvTime').value || '15:00';
+    var out = convertTime(ds, cv, $('cvFrom').value || 'Asia/Kolkata');
+    var from = ZONE_BY_ID[$('cvFrom').value || 'Asia/Kolkata'];
+    var txt = fmtMin((+cv.split(':')[0]) * 60 + (+cv.split(':')[1])) + ' in ' + from.city + ' on ' + fmtDateLong(ds) + ' is:\n' +
+      out.map(function(r){ return '- ' + r.city + ': ' + r.time + ' (' + r.date + ') — ' + r.verdict.label; }).join('\n');
+    copyText(txt, 'Conversion copied.');
+  });
+  $('addPersonBtn').addEventListener('click', function(){
+    var name = $('npName').value.trim();
+    if(!name){ toast('Give the person a name first.'); $('npName').focus(); return; }
+    var zid = $('npZone').value;
+    var z = ZONE_BY_ID[zid];
+    state.people.push({id:'p-' + Date.now(), name:name, city:z.city, zone:zid,
+      start:+$('npStart').value, end:+$('npEnd').value, on:true, sample:false});
+    $('npName').value = '';
+    save(); renderAll(); toast(name + ' added.');
+  });
+  $('copySummary').addEventListener('click', function(){ copyText(buildSummary(), 'Summary copied.'); });
+  $('removeSamples').addEventListener('click', function(){
+    var n = state.people.filter(function(p){ return p.sample; }).length;
+    state.people = state.people.filter(function(p){ return !p.sample; });
+    state.samples = false; save(); renderAll();
+    toast(n ? n + ' sample people removed.' : 'No sample people left.');
+  });
+  var eraseArmed = false, eraseTimer = null;
+  $('resetAll').addEventListener('click', function(){
+    var btn = $('resetAll');
+    if(!eraseArmed){
+      eraseArmed = true; btn.textContent = 'Tap again to erase everything';
