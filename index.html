@@ -662,3 +662,53 @@ function renderOverlap(){
     var top = 56 + i * 8;
     html += '<div class="band" style="left:' + l + '%;width:' + wd + '%;top:' + top + 'px;background:' + PERSON_COLORS[i % PERSON_COLORS.length] + '" title="' + esc(w.person.name) + ' working hours"></div>';
   });
+  var now = MK.NOW ? new Date(MK.NOW + 'T12:00:00Z') : new Date();
+  if(ds === todayStr()){
+    var np = tzParts('Asia/Kolkata', now);
+    var nh = +np.hour === 24 ? 0 : +np.hour;
+    var nowMin = nh * 60 + (+np.minute);
+    var nx = nowMin / 1440 * 100;
+    html += '<div class="nowline" style="left:' + nx + '%"></div><div class="nowlab" style="left:' + nx + '%">NOW ' + fmtMin(nowMin) + '</div>';
+  }
+  strip.innerHTML = html;
+  var lg = '';
+  res.wins.forEach(function(w, i){
+    lg += '<span><span class="sw" style="background:' + PERSON_COLORS[i % PERSON_COLORS.length] + '"></span>' + esc(w.person.name) + ' · ' + fmtMin(w.person.start) + '–' + fmtMin(w.person.end) + ' ' + esc((ZONE_BY_ID[w.person.zone] || {}).city || '') + '</span>';
+  });
+  lg += '<span><span class="sw" style="background:#3f7a4e"></span>Best shared window</span>';
+  $('legend').innerHTML = lg;
+  // verdict
+  var v = '';
+  if(res.total === 0){
+    v = '<div class="big">Nobody is switched on.</div><p style="margin:6px 0 0;color:#e8dcc2">Switch at least one person on in the People section below.</p>';
+  } else if(res.best === res.total && res.ranges.length){
+    var r0 = res.ranges.map(function(r){ return fmtMin(r.start) + '–' + fmtMin(r.end); }).join(', ');
+    v = '<div class="big">All ' + res.total + ' of you overlap ' + r0 + ' IST.</div><p style="margin:6px 0 0;color:#e8dcc2">That is the honest window — inside everyone’s working hours on ' + fmtDateLong(ds) + '.</p>';
+  } else if(res.best > 0){
+    var r1 = res.ranges.map(function(r){ return fmtMin(r.start) + '–' + fmtMin(r.end); }).join(', ');
+    v = '<div class="big">No single time works for all ' + res.total + ' of you.</div><p style="margin:6px 0 0;color:#e8dcc2">Best is ' + res.best + ' of you, ' + r1 + ' IST. See the three best start times below — or switch someone off and try again.</p>';
+  } else {
+    v = '<div class="big">Nobody overlaps on this day.</div><p style="margin:6px 0 0;color:#e8dcc2">Their working hours do not touch at all on ' + fmtDateLong(ds) + '. Try switching a person off, or check a different day.</p>';
+  }
+  $('verdict').innerHTML = v;
+  var sh = '';
+  res.top.forEach(function(t){
+    var names = [];
+    res.wins.forEach(function(w){ if(t.start >= w.startMin && (t.start + 30) <= w.endMin) names.push(w.person); });
+    var lines = names.map(function(p){
+      var pUTC = istMidnightUTC(ds) + t.start * 60000;
+      var pp = tzParts(p.zone, new Date(pUTC));
+      var ph = +pp.hour === 24 ? 0 : +pp.hour;
+      return esc(p.name) + ' ' + fmtMin(ph * 60 + (+pp.minute)) + ' in ' + esc((ZONE_BY_ID[p.zone] || {}).city || '');
+    }).join(' · ');
+    sh += '<div class="slot"><div class="st">' + fmtMin(t.start) + ' IST</div><div class="sl">' + lines + '</div></div>';
+  });
+  $('slots').innerHTML = sh;
+  $('statPeople').textContent = String(res.total);
+  $('statBest').textContent = res.best > 0 && res.ranges.length ? fmtMin(res.ranges[0].start) + '–' + fmtMin(res.ranges[0].end) : 'None';
+  $('ovNote').textContent = fmtDateLong(ds);
+}
+
+/* ---------- converter + call check ---------- */
+function convertTime(ds, hhmm, fromZone){
+  var p = dateParts(ds); var a = hhmm.split(':');
