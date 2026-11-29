@@ -471,3 +471,66 @@ function fmtMin(min){
 }
 function fmtDateLong(ds){
   var p = dateParts(ds);
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var d = new Date(p.y, p.m - 1, p.d);
+  return days[d.getDay()] + ', ' + p.d + ' ' + months[p.m - 1] + ' ' + p.y;
+}
+function fmtOffset(min){
+  var sign = min >= 0 ? '+' : '-'; var a = Math.abs(min);
+  return 'UTC' + sign + Math.floor(a / 60) + ':' + pad(a % 60);
+}
+function hourVerdict(h){
+  if(h >= 9 && h < 18) return {cls:'good', label:'Good hours'};
+  if((h >= 7 && h < 9) || (h >= 18 && h < 22)) return {cls:'warn', label:'Okay — early / late'};
+  return {cls:'bad', label:'Late night'};
+}
+
+/* ---------- time-zone maths (DST-correct via Intl) ---------- */
+function tzParts(zone, date){
+  var f = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour12:false,
+    year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  var o = {};
+  f.formatToParts(date).forEach(function(p){ if(p.type !== 'literal') o[p.type] = p.value; });
+  return o;
+}
+function tzOffsetMin(zone, date){
+  var p = tzParts(zone, date);
+  var h = +p.hour; if(h === 24) h = 0;
+  var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, h, +p.minute, +p.second);
+  return Math.round((asUTC - date.getTime()) / 60000);
+}
+function wallToUTC(zone, y, mo, d, h, mi){
+  var guess = Date.UTC(y, mo - 1, d, h, mi) - tzOffsetMin(zone, new Date(Date.UTC(y, mo - 1, d, h, mi))) * 60000;
+  guess = Date.UTC(y, mo - 1, d, h, mi) - tzOffsetMin(zone, new Date(guess)) * 60000;
+  return guess;
+}
+function localDateInZone(zone, utcMs){
+  var p = tzParts(zone, new Date(utcMs));
+  return p.year + '-' + p.month + '-' + p.day;
+}
+function istMidnightUTC(ds){
+  var p = dateParts(ds);
+  return wallToUTC('Asia/Kolkata', p.y, p.m, p.d, 0, 0);
+}
+MK.tzOffsetMin = tzOffsetMin; MK.wallToUTC = wallToUTC; MK.fmtMin = fmtMin;
+MK.hourVerdict = hourVerdict; MK.todayStr = todayStr;
+
+/* ---------- dials ---------- */
+function dialInner(h, m, s){
+  var out = '<circle cx="60" cy="60" r="56" fill="#fffdf7" stroke="#b07d3c" stroke-width="3"/>';
+  for(var i = 0; i < 12; i++){
+    var a = i * 30 * Math.PI / 180, big = i % 3 === 0;
+    var r1 = big ? 46 : 49, r2 = 52;
+    out += '<line x1="' + (60 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (60 - r1 * Math.cos(a)).toFixed(1) +
+      '" x2="' + (60 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (60 - r2 * Math.cos(a)).toFixed(1) +
+      '" stroke="#8a5f28" stroke-width="' + (big ? 3 : 1.5) + '" stroke-linecap="round"/>';
+  }
+  var ha = ((h % 12) * 30 + m * 0.5), ma = m * 6 + s * 0.1, sa = s * 6;
+  out += '<line x1="60" y1="60" x2="60" y2="30" stroke="#2b1d12" stroke-width="5" stroke-linecap="round" transform="rotate(' + ha + ' 60 60)"/>';
+  out += '<line x1="60" y1="60" x2="60" y2="18" stroke="#2b1d12" stroke-width="3.5" stroke-linecap="round" transform="rotate(' + ma + ' 60 60)"/>';
+  out += '<line x1="60" y1="66" x2="60" y2="16" stroke="#c05b2e" stroke-width="1.5" stroke-linecap="round" transform="rotate(' + sa + ' 60 60)"/>';
+  out += '<circle cx="60" cy="60" r="4" fill="#b07d3c"/>';
+  return out;
+}
+
