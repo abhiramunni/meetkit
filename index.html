@@ -926,3 +926,42 @@ function init(){
     var btn = $('resetAll');
     if(!eraseArmed){
       eraseArmed = true; btn.textContent = 'Tap again to erase everything';
+      eraseTimer = setTimeout(function(){ eraseArmed = false; btn.textContent = 'Erase everything'; }, 3000);
+      return;
+    }
+    clearTimeout(eraseTimer); eraseArmed = false; btn.textContent = 'Erase everything';
+    try{ localStorage.removeItem(MK.LS_KEY); }catch(e){}
+    state = defaultState(); save(); renderAll();
+    toast('Everything erased — fresh start.');
+  });
+  $('replayCoach').addEventListener('click', function(){ showCoach(0); });
+  $('coachNext').addEventListener('click', function(){
+    if(coachStep >= COACH.length - 1) hideCoach(); else showCoach(coachStep + 1);
+  });
+  $('coachSkip').addEventListener('click', hideCoach);
+  renderAll();
+  setInterval(function(){ tick(); }, 1000);
+  if(!state.coachDone){ setTimeout(function(){ showCoach(0); }, 4300); }
+}
+function copyText(txt, msg){
+  function done(){ toast(msg); }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+      return;
+    }
+  }catch(e){}
+  fallbackCopy(txt); done();
+}
+function fallbackCopy(txt){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }catch(e){}
+}
+try{ init(); }catch(e){ if(window.console) console.error(e); }
+</script>
+</body>
+</html>
