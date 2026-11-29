@@ -808,3 +808,59 @@ function fillSelects(){
     .map(function(z){ return '<option value="' + z.id + '">' + esc(z.city) + ', ' + esc(z.country) + ' (' + esc(z.short) + ')</option>'; }).join('') ||
     '<option value="">All 12 cities are already on your wall</option>';
   var from = $('cvFrom');
+  from.innerHTML = ZONES.map(function(z){ return '<option value="' + z.id + '"' + (z.id === state.homeZone ? ' selected' : '') + '>' + esc(z.city) + ', ' + esc(z.country) + '</option>'; }).join('');
+  var call = $('callCity');
+  call.innerHTML = state.cities.map(function(zid){ var z = ZONE_BY_ID[zid]; return '<option value="' + zid + '">' + esc(z.city) + ', ' + esc(z.country) + '</option>'; }).join('');
+  if(call.querySelector('option[value="Europe/Rome"]')) call.value = 'Europe/Rome';
+  $('npZone').innerHTML = ZONES.map(function(z){ return '<option value="' + z.id + '">' + esc(z.city) + ', ' + esc(z.country) + '</option>'; }).join('');
+  $('npStart').innerHTML = hourOptions(); $('npStart').value = '540';
+  $('npEnd').innerHTML = hourOptions(); $('npEnd').value = '1080';
+}
+
+/* ---------- summary / settings ---------- */
+function buildSummary(){
+  var ds = $('ovDate') ? ($('ovDate').value || todayStr()) : todayStr();
+  var res = overlapFor(ds);
+  var lines = ['MeetKit — my time zones, ' + fmtDateLong(ds)];
+  lines.push('Cities: ' + state.cities.map(function(zid){ var z = ZONE_BY_ID[zid]; return z.city; }).join(', '));
+  if(res.best > 0 && res.ranges.length){
+    lines.push('Best shared window: ' + res.ranges.map(function(r){ return fmtMin(r.start) + '–' + fmtMin(r.end) + ' IST'; }).join(', ') + ' (' + res.best + ' of ' + res.total + ' people)');
+  } else {
+    lines.push('Best shared window: none on this day (' + res.best + ' of ' + res.total + ' people overlap).');
+  }
+  state.people.filter(function(p){ return p.on; }).forEach(function(p){
+    var z = ZONE_BY_ID[p.zone];
+    lines.push('- ' + p.name + ' (' + p.city + ', ' + z.city + '): works ' + fmtMin(p.start) + '–' + fmtMin(p.end));
+  });
+  return lines.join('\n');
+}
+MK.buildSummary = buildSummary;
+
+/* ---------- coach ---------- */
+var COACH = [
+  {e:'Quick tour · 1 of 3', t:'Your wall of clocks', x:'Every city you care about ticks live here, with the date and how far ahead or behind Bengaluru it is. Tap any city to make it your home base.'},
+  {e:'Quick tour · 2 of 3', t:'The overlap finder', x:'Pick a day and the dark strip shows everyone’s working hours on one 24-hour line. Green means the hours that work for the most people — and MeetKit says plainly when no time works for all of you.'},
+  {e:'Quick tour · 3 of 3', t:'Convert any time', x:'Type a time once and see it in every city, with a plain verdict for each — good hours, okay, or late night. Add your own people below and the overlap follows them.'}
+];
+var coachStep = 0;
+function showCoach(i){
+  coachStep = i;
+  var c = COACH[i];
+  $('coachEyebrow').textContent = c.e;
+  $('coachTitle').textContent = c.t;
+  $('coachText').textContent = c.x;
+  $('coachDots').innerHTML = COACH.map(function(_, j){ return '<i class="' + (j === i ? 'on' : '') + '"></i>'; }).join('');
+  $('coachNext').textContent = i === COACH.length - 1 ? 'Done' : 'Next';
+  $('coach').classList.add('open');
+}
+function hideCoach(){
+  $('coach').classList.remove('open');
+  state.coachDone = true; save();
+}
+
+/* ---------- render all + init ---------- */
+function renderAll(){
+  fillSelects();
+  renderWall();
+  renderOverlap();
+  renderConvert();
