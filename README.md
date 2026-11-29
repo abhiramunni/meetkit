@@ -3,6 +3,7 @@
 A world-clock and meeting-time planner in a single self-contained HTML file. No backend, no signup, no account — everything is saved in your browser's localStorage.
 
 **Live:** https://abhiramunni.github.io/meetkit/
+Verified live 29 Nov 2026 ~22:39 IST — intro, clocks, overlap finder, converter and guides all render.
 
 ## What it does
 
