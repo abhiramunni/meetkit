@@ -79,3 +79,41 @@ header.top nav a:hover{background:var(--paper2);color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .stat .n{font-family:Fraunces,serif;font-size:1.45rem;font-weight:900}
+.stat .l{font-size:.82rem;color:var(--ink2);font-weight:600}
+/* ---------- clock wall ---------- */
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.city{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;box-shadow:0 4px 14px rgba(43,29,18,.05)}
+.city.home{border-color:var(--bronze);box-shadow:0 0 0 1px var(--bronze),var(--shadow)}
+.city .top{display:flex;align-items:flex-start;gap:10px}
+.city .nm{font-family:Fraunces,serif;font-weight:900;font-size:1.15rem;line-height:1.2}
+.city .ct{font-size:.8rem;color:var(--ink2);font-weight:600}
+.city .dial{margin:10px auto 4px;width:104px;height:104px}
+.city .dig{font-family:Fraunces,serif;font-size:1.5rem;font-weight:900;text-align:center;line-height:1.1}
+.city .dt{font-size:.8rem;color:var(--ink2);text-align:center;font-weight:600}
+.city .rel{text-align:center;margin-top:8px}
+.city .x{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:var(--paper);border-radius:99px;width:26px;height:26px;font-size:.9rem;line-height:1;color:var(--ink2)}
+.city .x:hover{border-color:var(--terra);color:var(--terra)}
+.daynight{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:800;border-radius:99px;padding:3px 9px}
+.daynight.day{background:#fdf0c8;color:#8a5f28}
+.daynight.night{background:#e8e0f2;color:#5b4a7a}
+.addcity{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.addcity select{flex:1 1 220px;min-width:200px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card)}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:.95rem;background:var(--ink);color:var(--paper)}
+.btn:hover{background:#3d2a18}
+.btn.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+.btn.ghost:hover{background:var(--paper2)}
+.btn.bronze{background:var(--bronze);color:#fff}
+.btn.bronze:hover{background:var(--bronze2)}
+.btn.small{padding:8px 13px;font-size:.85rem;border-radius:10px}
+/* ---------- overlap strip ---------- */
+.darksec{background:var(--dark);color:#f7f1e6;border-radius:24px;padding:26px 22px;margin-top:8px}
+.darksec h2.sec{color:#fdf8ec}
+.darksec .sec-sub{color:#d9c8a8}
+.strip-wrap{overflow-x:auto;padding-bottom:6px}
+.strip{position:relative;min-width:720px;height:118px;background:#2e2010;border:1px solid #4a3a22;border-radius:14px;margin-top:14px}
+.strip .hourlab{position:absolute;top:6px;transform:translateX(-50%);font-size:.68rem;color:#cbb894;font-weight:700}
+.strip .band{position:absolute;height:16px;border-radius:99px;opacity:.92}
+.strip .overlap{position:absolute;height:16px;border-radius:99px;background:var(--green);box-shadow:0 0 0 2px rgba(63,122,78,.35)}
+.strip .nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);z-index:3}
+.strip .nowlab{position:absolute;top:-2px;transform:translateX(-50%);background:var(--amber);color:#241708;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 7px;z-index:4;white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.82rem;color:#e8dcc2}
