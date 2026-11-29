@@ -265,3 +265,54 @@ footer{margin:44px 0 30px;text-align:center;color:var(--ink2);font-size:.85rem}
     <h2 class="sec">Every clock that matters, ticking live.</h2>
     <p class="sec-sub">All times come from your device clock and real time-zone rules, so daylight saving is handled for you. Tap a city to make it your home base.</p>
     <div class="wall" id="wall"></div>
+    <div class="addcity">
+      <select id="addCitySel" aria-label="Add a city"></select>
+      <button class="btn small" type="button" id="addCityBtn">Add city</button>
+      <span class="small muted">12 cities to choose from. Your wall is saved on this device.</span>
+    </div>
+  </section>
+
+  <!-- overlap finder -->
+  <section class="block" id="overlap">
+    <div class="darksec">
+      <div class="eyebrow" style="color:#e8c98a">Overlap finder</div>
+      <h2 class="sec">When is everyone actually awake?</h2>
+      <p class="sec-sub">Pick a day. MeetKit lays every person's working hours over one 24-hour line in your time, and tells you plainly whether a time works for all of you — or who it leaves out.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label class="small" for="ovDate" style="color:#e8dcc2;font-weight:700">Day to check</label>
+        <input type="date" id="ovDate" style="border:1.5px solid #4a3a22;border-radius:12px;padding:10px 12px;background:#2e2010;color:#f7f1e6">
+        <button class="btn small" type="button" id="ovToday">Today</button>
+        <button class="btn small" type="button" id="ovTomorrow">Tomorrow</button>
+        <span class="small" style="color:#d9c8a8" id="ovNote"></span>
+      </div>
+      <div class="strip-wrap"><div class="strip" id="strip" aria-label="24-hour overlap timeline"></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="slotgrid" id="slots"></div>
+    </div>
+  </section>
+
+  <!-- converter + call check -->
+  <section class="block" id="convert">
+    <div class="eyebrow">Converter</div>
+    <h2 class="sec">“If it's 3 PM here, what time is it there?”</h2>
+    <p class="sec-sub">Type a time once. MeetKit shows it in every city on your wall, with a plain-words verdict for each one — no mental arithmetic, no getting the date wrong.</p>
+    <div class="split">
+      <div class="panel">
+        <h3>Convert a time</h3>
+        <p class="small muted" style="margin:0">Pick the day, the time, and the city it is in. The table updates instantly.</p>
+        <div class="field"><label for="cvDate">Day</label><input type="date" id="cvDate"></div>
+        <div class="field"><div class="row">
+          <div><label for="cvTime">Time</label><input type="time" id="cvTime" value="15:00"></div>
+          <div><label for="cvFrom">This time is in</label><select id="cvFrom"></select></div>
+        </div></div>
+        <div class="conv-out" id="convOut"></div>
+        <button class="btn ghost small" type="button" id="copyConv">Copy this conversion</button>
+      </div>
+      <div class="panel">
+        <h3>Is now a good time to call?</h3>
+        <p class="small muted" style="margin:0">Pick a city. MeetKit checks the time there right now and gives you a straight answer.</p>
+        <div class="field"><label for="callCity">City to call</label><select id="callCity"></select></div>
+        <div id="callOut" style="margin-top:14px"></div>
+        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+          <h3 style="font-size:1.05rem">The quick rule</h3>
