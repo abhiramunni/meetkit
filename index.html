@@ -592,3 +592,73 @@ function tick(force){
     r.dig.textContent = fmtMin(h * 60 + (+p.minute));
     r.dt.textContent = fmtDateLong(p.year + '-' + p.month + '-' + p.day);
     var diff = tzOffsetMin(r.zone, now) - tzOffsetMin('Asia/Kolkata', now);
+    if(diff === 0){ r.rel.textContent = 'Same time as IST'; }
+    else{
+      var a = Math.abs(diff), s = Math.floor(a / 60) + 'h' + (a % 60 ? ' ' + pad(a % 60) + 'm' : '');
+      r.rel.textContent = s + (diff > 0 ? ' ahead of IST' : ' behind IST');
+    }
+    var isDay = h >= 6 && h < 18;
+    r.dn.className = 'daynight ' + (isDay ? 'day' : 'night');
+    r.dn.textContent = isDay ? 'Daytime' : 'Night';
+  });
+  // rome stat
+  var rp = tzParts('Europe/Rome', now);
+  var rh = +rp.hour === 24 ? 0 : +rp.hour;
+  $('statRome').textContent = fmtMin(rh * 60 + (+rp.minute));
+}
+/* ---------- overlap finder ---------- */
+function personWindow(person, istDate){
+  var mid = istMidnightUTC(istDate);
+  var localDate = localDateInZone(person.zone, mid + 12 * 3600000);
+  var lp = dateParts(localDate);
+  var sh = Math.floor(person.start / 60), sm = person.start % 60;
+  var eh = Math.floor(person.end / 60), em = person.end % 60;
+  var sUTC = wallToUTC(person.zone, lp.y, lp.m, lp.d, sh, sm);
+  var eUTC = wallToUTC(person.zone, lp.y, lp.m, lp.d, eh, em);
+  if(eUTC <= sUTC) eUTC += 86400000;
+  return {startMin:(sUTC - mid) / 60000, endMin:(eUTC - mid) / 60000, person:person};
+}
+function overlapFor(istDate){
+  var on = state.people.filter(function(p){ return p.on; });
+  var wins = on.map(function(p){ return personWindow(p, istDate); });
+  var counts = [];
+  for(var s = 0; s <= 1410; s += 30){
+    var c = 0;
+    wins.forEach(function(w){ if(s >= w.startMin && (s + 30) <= w.endMin) c++; });
+    counts.push({start:s, count:c});
+  }
+  var best = 0;
+  counts.forEach(function(c){ if(c.count > best) best = c.count; });
+  var ranges = [], cur = null;
+  counts.forEach(function(c){
+    if(c.count === best && best > 0){
+      if(cur && cur.end === c.start) cur.end = c.start + 30;
+      else { cur = {start:c.start, end:c.start + 30}; ranges.push(cur); }
+    } else cur = null;
+  });
+  var top = counts.filter(function(c){ return c.count === best && best > 0; }).slice(0, 3);
+  return {total:on.length, wins:wins, counts:counts, best:best, ranges:ranges, top:top};
+}
+MK.personWindow = personWindow; MK.overlapFor = overlapFor;
+function renderOverlap(){
+  var ds = $('ovDate').value || todayStr();
+  var res = overlapFor(ds);
+  var strip = $('strip');
+  var html = '';
+  for(var h = 0; h < 24; h++){
+    var x = (h / 24 * 100);
+    html += '<div class="hourline" style="left:' + x + '%"></div>';
+    html += '<div class="hourlab" style="left:' + x + '%">' + h + '</div>';
+  }
+  // best-overlap band (green) behind person bands
+  res.ranges.forEach(function(r){
+    var l = Math.max(0, r.start) / 1440 * 100, w = (Math.min(1440, r.end) - Math.max(0, r.start)) / 1440 * 100;
+    if(w > 0) html += '<div class="overlap" style="left:' + l + '%;width:' + w + '%;top:34px"></div>';
+  });
+  res.wins.forEach(function(w, i){
+    var l = Math.max(0, w.startMin) / 1440 * 100;
+    var r = Math.min(1440, w.endMin) / 1440 * 100;
+    var wd = r - l; if(wd <= 0) return;
+    var top = 56 + i * 8;
+    html += '<div class="band" style="left:' + l + '%;width:' + wd + '%;top:' + top + 'px;background:' + PERSON_COLORS[i % PERSON_COLORS.length] + '" title="' + esc(w.person.name) + ' working hours"></div>';
+  });
